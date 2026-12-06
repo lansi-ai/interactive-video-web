@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <title>{{TITLE}}</title>
+  <!--INLINE_STYLE-->
+</head>
+<body id="top" data-view-mode="motion" data-state="loading">
+  <header class="site-header">
+    <a href="#top" class="brand" aria-label="{{BRAND}} Home">{{BRAND}}</a>
+    <nav class="nav-center" aria-label="Main navigation">
+      <a href="#architecture">Architecture</a>
+      <a href="#performance">Performance</a>
+      <a href="#edition">Edition</a>
+    </nav>
+    <div class="header-right">
+      <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" title="Toggle original audio">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span id="sound-label">SOUND OFF</span>
+      </button>
+      <button type="button" class="reserve-pill" id="open-reserve">Reserve</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" aria-label="{{BRAND}} Interactive Hero">
+      <div class="media-stage" aria-hidden="true">
+        <img class="still-frame" id="still-frame" src="./assets/{{SLUG}}-poster.webp" alt="">
+        <video
+          class="hero-video"
+          id="hero-video"
+          src="./assets/{{SLUG}}-hero.mp4"
+          poster="./assets/{{SLUG}}-poster.webp"
+          preload="auto"
+          muted
+          playsinline
+          webkit-playsinline
+        ></video>
+        <div class="stage-scrim"></div>
+        <div class="flash-veil" id="flash-veil"></div>
+      </div>
+
+      <div class="hero-overlay" id="hero-overlay">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <p class="eyebrow">FLAGSHIP LAUNCH SERIES</p>
+            <span class="online-badge" id="online-badge" aria-live="polite">SYSTEM ONLINE</span>
+          </div>
+
+          <h1 class="headline" id="headline">
+            <span>AWAKEN</span>
+            <span>MOTION.</span>
+          </h1>
+
+          <p class="subheading">
+            <span>Precision engineered for tactile presence.</span>
+            <span>Driven by frame-accurate cinema.</span>
+          </p>
+
+          <div class="cta-block">
+            <button
+              type="button"
+              class="ignite-btn"
+              id="ignite-btn"
+              disabled
+              aria-describedby="ignite-hint"
+            >
+              <span class="ignite-fill" id="ignite-fill" aria-hidden="true"></span>
+              <span class="ignite-text" id="ignite-text">Loading media…</span>
+            </button>
+
+            <div class="hint-row">
+              <p class="ignite-hint" id="ignite-hint">PRESS AND HOLD TO AWAKEN</p>
+              <span class="charge-readout" id="charge-readout" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="status-alert" id="status-alert" hidden role="alert">
+            <span id="status-alert-msg"></span>
+            <button type="button" class="alert-action" id="alert-action">Retry</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <div class="footer-top">
+          <p class="footer-note">{{BRAND}} // ROUTE A+ INTERACTIVE VIDEO EDITION</p>
+
+          <div class="controls-bar">
+            <div class="playback-group">
+              <button type="button" class="mini-btn" id="play-demo-btn" disabled>▶ Play Demo</button>
+              <button type="button" class="mini-btn" id="skip-btn" hidden>Skip ⏭</button>
+              <button type="button" class="mini-btn" id="replay-btn">↺ Replay</button>
+            </div>
+
+            <div class="mode-switch" role="group" aria-label="View mode switch">
+              <button type="button" class="mode-pill" data-mode="plain" aria-pressed="false">Plain</button>
+              <button type="button" class="mode-pill" data-mode="still" aria-pressed="false">Still</button>
+              <button type="button" class="mode-pill is-active" data-mode="motion" aria-pressed="true">Motion</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hairline-track" aria-hidden="true">
+          <span class="hairline-progress" id="hairline-progress"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs-band" id="specs-band" aria-label="{{BRAND}} Specifications">
+      <div class="specs-inner" id="specs-grid"></div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>{{BRAND}} // ROUTE A+ INTERACTIVE VIDEO LAUNCH TEMPLATE</span>
+    <span>VIDEO.CURRENTTIME STATE MACHINE</span>
+    <a href="#top">BACK TO TOP ↑</a>
+  </footer>
+
+  <div class="modal-backdrop" id="reserve-modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <span class="eyebrow">{{BRAND}} // PREVIEW ACCESS</span>
+        <button type="button" class="modal-close" id="close-reserve" aria-label="Close modal">CLOSE ✕</button>
+      </div>
+      <h2 id="modal-title">预约说明（展示模式）</h2>
+      <p class="modal-desc">
+        本页面当前为本地互动展示模板，未接入真实后端提交接口，不收集个人信息，也不模拟虚假提交成功状态。
+      </p>
+      <div class="modal-meta">
+        <div><small>EDITION</small><strong>{{BRAND}} LAUNCH</strong></div>
+        <div><small>DEMO STATUS</small><strong>LOCAL PREVIEW MODE</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="reserve-pill modal-ok" id="modal-ok">返回主舞台</button>
+      </div>
+    </div>
+  </div>
+
+  <!--INLINE_SCRIPT-->
+</body>
+</html>

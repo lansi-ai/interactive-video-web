@@ -1,0 +1,5 @@
+node_modules/
+frame-sheets/
+*.log
+.DS_Store
+Thumbs.db

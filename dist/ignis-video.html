@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <title>IGNIS — IGNITE SILENCE. 互动电影级超跑发布官网</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #08090b;
+  --surface: #101216;
+  --fg: #ffffff;
+  --muted: #a1a8b3;
+  --amber: #f59e0b;
+  --amber-hot: #ff9800;
+  --amber-bright: #ffb732;
+  --rule: rgba(255, 255, 255, 0.24);
+  --gutter: clamp(22px, 4.6vw, 68px);
+  --display: "Impact", "Arial Narrow", "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+  --sans: "Inter", "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.6 var(--sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 4px;
+}
+h1, h2, h3, p { margin: 0; }
+
+/* 顶部导航栏 */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 78px;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(180deg, rgba(6, 7, 10, 0.76) 0%, rgba(6, 7, 10, 0) 100%);
+  transition: opacity 0.45s ease;
+}
+body[data-state="playing"] .site-header {
+  opacity: 0.42;
+}
+body[data-state="playing"] .site-header:hover {
+  opacity: 1;
+}
+
+.brand {
+  justify-self: start;
+  font: 900 22px/1 var(--sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+}
+.nav-center a { transition: color 0.2s; padding: 6px 0; }
+.nav-center a:hover { color: var(--amber-bright); }
+
+.header-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 12, 16, 0.65);
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  transition: border-color 0.2s, color 0.2s;
+}
+.sound-btn:hover, .sound-btn[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--fg);
+}
+.sound-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.sound-btn[aria-pressed="true"] .sound-dot {
+  background: var(--amber-bright);
+  box-shadow: 0 0 8px var(--amber-bright);
+}
+
+.reserve-pill {
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  background: rgba(8, 9, 12, 0.45);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.reserve-pill:hover {
+  border-color: var(--amber-bright);
+  background: var(--amber-hot);
+  color: #0b0b0c;
+}
+
+/* 首屏电影舞台 */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #07090d;
+}
+
+.media-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(68% 72% at 70% 54%, #101622 0%, #07090d 72%);
+}
+
+.still-frame, .hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% center;
+  transition: opacity 0.35s ease;
+}
+
+/* Plain / Still / Motion 三态切换，完全不引起文字排版跳动 */
+body[data-view-mode="plain"] .still-frame,
+body[data-view-mode="plain"] .hero-video {
+  opacity: 0;
+  visibility: hidden;
+}
+body[data-view-mode="still"] .hero-video {
+  opacity: 0;
+  visibility: hidden;
+}
+body[data-view-mode="still"] .still-frame {
+  opacity: 1;
+  visibility: visible;
+}
+body[data-view-mode="motion"] .still-frame {
+  opacity: 0;
+  visibility: hidden;
+}
+body[data-view-mode="motion"] .hero-video {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 左侧温和可读暗幕（在爆发播放期间自动减轻，把全屏让给大片） */
+.stage-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(6, 7, 10, 0.82) 0%, rgba(6, 7, 10, 0.56) 30%, rgba(6, 7, 10, 0.14) 54%, transparent 72%),
+    linear-gradient(180deg, rgba(6, 7, 10, 0.42) 0%, transparent 24%, transparent 76%, rgba(6, 7, 10, 0.72) 100%);
+  transition: opacity 0.65s ease;
+}
+body[data-state="playing"] .stage-scrim {
+  opacity: 0.22;
+}
+
+/* 临近爆发一瞬克制的琥珀光学脉冲闪幕 */
+.flash-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 64% 54%, rgba(255, 190, 88, 0.34), transparent 64%);
+  transition: opacity 0.18s ease-out;
+}
+.flash-veil.is-flash { opacity: 1; }
+
+/* 左侧 35% 黄金版式层 */
+.hero-overlay {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 104px var(--gutter) 32px;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-overlay.is-hidden-for-burst {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+.hero-copy {
+  width: min(490px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eyebrow {
+  font: 600 12px/1.2 var(--mono);
+  letter-spacing: 0.24em;
+  color: rgba(255, 255, 255, 0.78);
+  text-transform: uppercase;
+}
+
+.online-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--amber-bright);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.online-badge.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  font: 900 clamp(62px, 7.6vw, 118px)/0.91 var(--sans);
+  letter-spacing: -0.04em;
+  color: #ffffff;
+  text-transform: uppercase;
+  will-change: transform;
+}
+
+.headline.is-glitch {
+  text-shadow: -3px 0 rgba(255, 148, 26, 0.9), 3px 0 rgba(88, 224, 255, 0.85);
+}
+
+.subheading {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(16px, 1.55vw, 22px);
+  line-height: 1.42;
+  font-weight: 400;
+  color: rgba(210, 216, 226, 0.86);
+}
+
+/* 长按蓄力琥珀橙核心按钮 */
+.cta-block {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ignite-btn {
+  position: relative;
+  min-width: 248px;
+  height: 54px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: var(--amber-hot);
+  color: #0b0b0c;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(255, 152, 0, 0.32);
+  transition: transform 0.18s ease, box-shadow 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+  /* 严密防触屏长按系统菜单，同时绝不阻断整页滚动 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ignite-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px rgba(255, 162, 16, 0.48);
+}
+.ignite-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+.ignite-btn.is-charging {
+  background: #2b1a07;
+  color: #ffffff;
+  border: 1.5px solid var(--amber-bright);
+  box-shadow: 0 0 34px rgba(255, 152, 0, 0.52);
+  transform: scale(0.985);
+}
+.ignite-btn.is-armed {
+  background: #ffffff;
+  color: #0a0a0c;
+  border: 2px solid var(--amber-bright);
+  box-shadow: 0 0 46px rgba(255, 183, 50, 0.85);
+  animation: armedPulse 0.7s ease-in-out infinite alternate;
+}
+@keyframes armedPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
+}
+
+.ignite-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, #e67e00, #ff9d00, #ffd166);
+  pointer-events: none;
+}
+.ignite-text {
+  position: relative;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ignite-hint {
+  font: 600 10.5px/1.2 var(--mono);
+  letter-spacing: 0.2em;
+  color: rgba(215, 220, 228, 0.68);
+}
+.charge-readout {
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--amber-bright);
+}
+
+.status-alert {
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 152, 0, 0.5);
+  background: rgba(30, 18, 6, 0.86);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #ffe2b3;
+}
+.status-alert[hidden] { display: none; }
+.alert-action {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--amber-hot);
+  color: #0a0a0c;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+/* 底部基线与轻量控制条 */
+.hero-footer {
+  position: relative;
+  z-index: 15;
+  padding: 0 var(--gutter) clamp(20px, 3.2vh, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer-note {
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.playback-group, .mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 10, 14, 0.72);
+}
+
+.mini-btn, .mode-pill {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.78);
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+.mini-btn[hidden] { display: none; }
+.mini-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.mini-btn:hover:not(:disabled), .mode-pill:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+.mode-pill.is-active {
+  background: #ffffff;
+  color: #08090b;
+}
+
+.hairline-track {
+  position: relative;
+  height: 1.5px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.hairline-progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--amber-hot), #ffe099);
+}
+
+/* 下方工程档案锚点区 */
+.specs-band {
+  padding: clamp(72px, 10vh, 128px) var(--gutter);
+  background: linear-gradient(180deg, #07090d 0%, #0d1016 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.specs-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.spec-card {
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(16, 19, 26, 0.76);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: 96px;
+}
+.spec-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--amber-bright);
+}
+.spec-metric {
+  font: 800 clamp(34px, 3.2vw, 46px)/1 var(--mono);
+  color: #ffffff;
+  margin-top: 4px;
+}
+.spec-metric-lbl {
+  font: 600 10.5px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.spec-card h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.spec-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.page-footer {
+  padding: 24px var(--gutter);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #06070a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.page-footer a:hover { color: var(--amber-bright); }
+
+/* Reserve 真实说明弹层 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 5, 8, 0.76);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal-panel {
+  width: min(560px, 100%);
+  padding: 32px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #0f1218;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.modal-close {
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--muted);
+}
+.modal-close:hover { border-color: var(--amber-bright); color: #fff; }
+.modal-panel h2 { font-size: 26px; font-weight: 800; }
+.modal-desc { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.modal-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+.modal-meta small { display: block; font: 600 10px/1 var(--mono); letter-spacing: 0.14em; color: var(--muted); }
+.modal-meta strong { display: block; margin-top: 6px; font: 700 12.5px/1.2 var(--mono); color: var(--amber-bright); }
+.modal-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+.modal-ok { background: var(--amber-hot); color: #0a0a0c; border-color: var(--amber-hot); font-weight: 700; }
+
+@media (max-width: 960px) {
+  .site-header { grid-template-columns: auto 1fr; }
+  .nav-center { display: none; }
+  .specs-inner { grid-template-columns: 1fr; }
+  .hero-video, .still-frame { object-position: 68% center; }
+  .stage-scrim {
+    background: linear-gradient(180deg, rgba(6, 7, 10, 0.72) 0%, rgba(6, 7, 10, 0.3) 42%, rgba(6, 7, 10, 0.88) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ignite-btn.is-armed { animation: none; }
+}
+
+</style>
+</head>
+<body id="top" data-view-mode="motion" data-state="loading">
+  <!-- 顶部导航栏（严格复刻参考图版式） -->
+  <header class="site-header">
+    <a href="#top" class="brand" aria-label="IGNIS 首页">IGNIS</a>
+    <nav class="nav-center" aria-label="主导航">
+      <a href="#aerodynamics">Aerodynamics</a>
+      <a href="#powertrain">Powertrain</a>
+      <a href="#atelier">Atelier</a>
+    </nav>
+    <div class="header-right">
+      <button type="button" class="sound-btn" id="sound-btn" aria-pressed="false" title="开启/关闭超跑原声">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span id="sound-label">SOUND OFF</span>
+      </button>
+      <button type="button" class="reserve-pill" id="open-reserve">Reserve</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 首屏电影级互动舞台 -->
+    <section class="hero" id="hero" aria-label="IGNIS 互动首屏">
+      <!-- 媒体背景层（Plain 模式隐藏 / Still 显示无字首帧 / Motion 显示实时控制视频） -->
+      <div class="media-stage" aria-hidden="true">
+        <img class="still-frame" id="still-frame" src="./assets/ignis-poster.webp" alt="">
+        <video
+          class="hero-video"
+          id="hero-video"
+          src="./assets/ignis-hero.mp4"
+          poster="./assets/ignis-poster.webp"
+          preload="auto"
+          muted
+          playsinline
+          webkit-playsinline
+        ></video>
+        <div class="stage-scrim"></div>
+        <div class="flash-veil" id="flash-veil"></div>
+      </div>
+
+      <!-- 左侧 35% 黄金版式层（独立真实 HTML，零跳动） -->
+      <div class="hero-overlay" id="hero-overlay">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <p class="eyebrow">CRAFTED FOR ZERO-LAG IGNITION</p>
+            <span class="online-badge" id="online-badge" aria-live="polite">SYSTEM ONLINE</span>
+          </div>
+
+          <h1 class="headline" id="headline">
+            <span>IGNITE</span>
+            <span>SILENCE.</span>
+          </h1>
+
+          <p class="subheading">
+            <span>Pure solid-state torque.</span>
+            <span>Sculpted in forged carbon.</span>
+          </p>
+
+          <!-- 长按蓄力核心交互按钮 -->
+          <div class="cta-block">
+            <button
+              type="button"
+              class="ignite-btn"
+              id="ignite-btn"
+              disabled
+              aria-describedby="ignite-hint"
+            >
+              <span class="ignite-fill" id="ignite-fill" aria-hidden="true"></span>
+              <span class="ignite-text" id="ignite-text">Loading engine…</span>
+            </button>
+
+            <div class="hint-row">
+              <p class="ignite-hint" id="ignite-hint">PRESS AND HOLD TO AWAKEN</p>
+              <span class="charge-readout" id="charge-readout" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- 视频播放被拦截或加载失败时的恢复提示（默认隐藏） -->
+          <div class="status-alert" id="status-alert" hidden role="alert">
+            <span id="status-alert-msg"></span>
+            <button type="button" class="alert-action" id="alert-action">Retry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部贯穿基线 + 极简互动控制条 -->
+      <div class="hero-footer">
+        <div class="footer-top">
+          <p class="footer-note">0–100 KM/H IN 1.7S. PURE SILENCE.</p>
+
+          <div class="controls-bar">
+            <!-- 独立无障碍 Demo / 重播 / 跳过控制 -->
+            <div class="playback-group">
+              <button type="button" class="mini-btn" id="play-demo-btn" disabled>▶ Play Demo</button>
+              <button type="button" class="mini-btn" id="skip-btn" hidden>Skip ⏭</button>
+              <button type="button" class="mini-btn" id="replay-btn">↺ Replay</button>
+            </div>
+
+            <!-- 三态对比切换：Plain / Still / Motion -->
+            <div class="mode-switch" role="group" aria-label="展示模式切换">
+              <button type="button" class="mode-pill" data-mode="plain" aria-pressed="false">Plain</button>
+              <button type="button" class="mode-pill" data-mode="still" aria-pressed="false">Still</button>
+              <button type="button" class="mode-pill is-active" data-mode="motion" aria-pressed="true">Motion</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部细白水平基线（同时承载爆发播放实时进度） -->
+        <div class="hairline-track" aria-hidden="true">
+          <span class="hairline-progress" id="hairline-progress"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 真实锚点内容区块（顶部导航可平滑滚动抵达） -->
+    <section class="specs-band" id="specs-band" aria-label="IGNIS 工程档案">
+      <div class="specs-inner" id="specs-grid"></div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>IGNIS // ROUTE A+ INTERACTIVE VIDEO LAUNCH TEMPLATE</span>
+    <span>DIRECTOR'S CUT · 17.44S · VIDEO.CURRENTTIME STATE MACHINE</span>
+    <a href="#top">BACK TO IGNITION ↑</a>
+  </footer>
+
+  <!-- Reserve 真实预约说明弹层（展示模式，不造假提交） -->
+  <div class="modal-backdrop" id="reserve-modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <span class="eyebrow">IGNIS ATELIER // BUILD SLOT 01–24</span>
+        <button type="button" class="modal-close" id="close-reserve" aria-label="关闭弹层">CLOSE ✕</button>
+      </div>
+      <h2 id="modal-title">限量典藏席位说明</h2>
+      <p class="modal-desc">
+        IGNIS 采用全锻造碳纤维单体壳与四电机固态电驱架构，全球限量手工定制 24 台。本页面当前为本地交互展示模板，未接入真实后端提交接口，因此不收集个人信息，也不模拟虚假的预约成功状态。
+      </p>
+      <div class="modal-meta">
+        <div><small>DELIVERY TARGET</small><strong>Q4 2026 · BESPOKE SPEC</strong></div>
+        <div><small>DEMO STATUS</small><strong>LOCAL PREVIEW MODE</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="reserve-pill modal-ok" id="modal-ok">我已了解，返回主舞台</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(()=>{function Ce(){let r=0,S=performance.now();return function(t){r++;let R=t-S;if(R>=600){let x=Math.round(r*1e3/R);if(r=0,S=t,window.parent&&window.parent!==window)try{window.parent.postMessage({type:"creative-template-fps",fps:x},"*")}catch{}}}}var Ae={brandBadgeSuffix:"SPEC",ctaIdle:"Hold to ignite",ctaLoading:"Loading media\u2026",ctaUnavailable:"Media unavailable",ctaCharging:r=>`IGNITING \xB7 ${r}%`,ctaArmed:"RELEASE TO LAUNCH",readoutCharging:r=>`CHARGING ${r}%`,readoutArmed:"100% ARMED",readoutRewinding:r=>r>2?`DISCHARGING ${r}%`:"",hintIdle:"PRESS AND HOLD TO AWAKEN",hintCharging:"KEEP HOLDING TO BUILD TORQUE",hintArmed:"RELEASE BUTTON TO IGNITE",hintPlain:"PLAIN TEXT BASELINE \xB7 SWITCH TO MOTION",hintStill:"STILL REFERENCE FRAME \xB7 SWITCH TO MOTION",hintMotionRequired:"SWITCH TO MOTION MODE TO IGNITE",hintOnlinePlaying:"SYSTEM ONLINE \xB7 HOLD AGAIN OR REPLAY",hintEnded:"IGNITION COMPLETE \xB7 HOLD AGAIN OR REPLAY",soundOn:"SOUND ON",soundOff:"SOUND OFF",autoplayBlockedMsg:"\u6D4F\u89C8\u5668\u62E6\u622A\u4E86\u89C6\u9891\u81EA\u52A8\u64AD\u653E\uFF0C\u8BF7\u70B9\u51FB\u6062\u590D\u64AD\u653E\u3002",autoplayBlockedBtn:"Resume Playback",autoplayRetryMsg:"\u4ECD\u65E0\u6CD5\u81EA\u52A8\u64AD\u653E\u89C6\u9891\uFF0C\u8BF7\u5C1D\u8BD5\u70B9\u51FB Replay\u3002",autoplayRetryBtn:"Reset",mediaErrorMsg:r=>`\u89C6\u9891\u7D20\u6750\u52A0\u8F7D\u5931\u8D25\uFF08${r}\uFF09\uFF0C\u8BF7\u786E\u8BA4\u6587\u4EF6\u5B58\u5728\u5E76\u91CD\u8BD5\u3002`,mediaErrorBtn:"Retry Load"};function xe(r){let S=["holdDurationSec","rewindDurationSec","chargeEndSec","burstStartSec","uiReturnSec","endHoldSec"];for(let d of S)if(typeof r?.[d]!="number"||!Number.isFinite(r[d])||r[d]<0)throw new Error(`Invalid timeline.${d}: expected non-negative finite number`);if(r.holdDurationSec<=0||r.rewindDurationSec<=0)throw new Error("timeline.holdDurationSec and rewindDurationSec must be > 0")}function Ie(r){let S=r.triggerMode??"hold";if(S!=="hold")throw new Error(`Unsupported triggerMode "${S}". Currently supported: "hold" (scroll/chapter reserved).`);let d=r.timeline;xe(d);let t={...Ae,...r.copy??{}},R=r.brand??"LAUNCH",x=r.media?.video??"",K=window.matchMedia("(prefers-reduced-motion: reduce)"),ee=document.body,n=document.getElementById("hero-video"),W=document.getElementById("still-frame"),te=document.getElementById("hero-overlay"),m=document.getElementById("headline"),B=document.getElementById("online-badge"),Y=document.getElementById("flash-veil"),s=document.getElementById("ignite-btn"),V=document.getElementById("ignite-fill"),g=document.getElementById("ignite-text"),I=document.getElementById("ignite-hint"),M=document.getElementById("charge-readout"),ne=document.getElementById("status-alert"),ve=document.getElementById("status-alert-msg"),ie=document.getElementById("alert-action"),O=document.getElementById("play-demo-btn"),T=document.getElementById("skip-btn"),Se=document.getElementById("replay-btn"),k=document.getElementById("sound-btn"),re=document.getElementById("sound-label"),D=document.getElementById("hairline-progress"),ae=Array.from(document.querySelectorAll("[data-mode]"));x&&n&&!n.getAttribute("src")&&n.setAttribute("src",x),r.media?.poster&&(n&&!n.getAttribute("poster")&&n.setAttribute("poster",r.media.poster),W&&!W.getAttribute("src")&&W.setAttribute("src",r.media.poster));let q=document.getElementById("specs-grid");if(q&&Array.isArray(r.sections)){q.textContent="";for(let e of r.sections){let i=document.createElement("article");i.className="spec-card",i.id=e.id;let c=document.createElement("div");c.className="spec-top";let f=document.createElement("span");f.textContent=`${e.num} // ${e.kicker}`;let $=document.createElement("span");$.textContent=`${R} ${t.brandBadgeSuffix}`,c.append(f,$);let w=document.createElement("div");w.className="spec-metric",w.textContent=e.metric;let Z=document.createElement("div");Z.className="spec-metric-lbl",Z.textContent=e.metricLabel;let Ee=document.createElement("h2");Ee.textContent=e.title;let ye=document.createElement("p");ye.textContent=e.desc,i.append(c,w,Z,Ee,ye),q.appendChild(i)}}let a="loading",p="motion",u=!1,l=0,L=null,b=!1,H=!1,C=!1,P=null,F=null,oe=performance.now(),G=0,se="retry",Q=0,de=!1,be=r.enableFpsReporter===!1?()=>{}:Ce(),ce=new AbortController,{signal:o}=ce;function h(e){a=e,ee.dataset.state=e}function X(e,i,c){se=c,ve.textContent=e,ie.textContent=i,ne.hidden=!1}function U(){ne.hidden=!0}function E(e,i=!1){if(!u)return;let c=Number.isFinite(n.duration)&&n.duration>0?n.duration:d.endHoldSec,f=Math.max(0,Math.min(c-.04,e));if(i||!n.seeking&&Math.abs(n.currentTime-f)>.025)try{n.currentTime=f}catch{}}function A(e){let i=Math.round(e*100);V.style.width=`${(e*100).toFixed(2)}%`;let c=d.endHoldSec>0?e*d.chargeEndSec/d.endHoldSec*100:0;if(D.style.width=`${Math.min(100,c).toFixed(2)}%`,a==="charging"){if(s.classList.add("is-charging"),s.classList.remove("is-armed"),g.textContent=typeof t.ctaCharging=="function"?t.ctaCharging(i):t.ctaCharging,M.textContent=typeof t.readoutCharging=="function"?t.readoutCharging(i):t.readoutCharging,I.textContent=t.hintCharging,!K.matches){let f=e*2.4,$=(Math.random()-.5)*f,w=(Math.random()-.5)*f;m.style.transform=`translate3d(${$.toFixed(2)}px, ${w.toFixed(2)}px, 0)`,m.classList.toggle("is-glitch",e>.84)}}else a==="armed"?(s.classList.remove("is-charging"),s.classList.add("is-armed"),g.textContent=t.ctaArmed,M.textContent=t.readoutArmed,I.textContent=t.hintArmed,m.style.transform="",m.classList.toggle("is-glitch",!K.matches)):a==="rewinding"?(s.classList.add("is-charging"),s.classList.remove("is-armed"),g.textContent=t.ctaIdle,M.textContent=typeof t.readoutRewinding=="function"?t.readoutRewinding(i):t.readoutRewinding,I.textContent=t.hintIdle,m.style.transform="",m.classList.remove("is-glitch")):(s.classList.remove("is-charging","is-armed"),m.style.transform="",m.classList.remove("is-glitch"),M.textContent="")}function y(e){te.classList.toggle("is-hidden-for-burst",!e),s.disabled=!e||!u||p!=="motion",s.tabIndex=e?0:-1}function le(){!k||!re||(k.setAttribute("aria-pressed",String(C)),re.textContent=C?t.soundOn:t.soundOff,n.muted=!C)}function _(){L=null,b=!1,l=0,clearTimeout(P),clearTimeout(F),B.classList.remove("is-visible"),Y.classList.remove("is-flash"),T.hidden=!0,U(),n.pause(),E(0,!0),h(u?"ready":"loading"),A(0),g.textContent=u?t.ctaIdle:t.ctaLoading,I.textContent=p==="motion"?t.hintIdle:t.hintMotionRequired,D.style.width="0%",y(!0),O.disabled=!u||p!=="motion"}function ue(e){L=null,b=!1,U(),h("playing"),m.style.transform="",m.classList.remove("is-glitch"),s.classList.remove("is-charging","is-armed"),M.textContent="",T.hidden=!1,K.matches||(Y.classList.add("is-flash"),clearTimeout(F),F=setTimeout(()=>Y.classList.remove("is-flash"),240)),y(!1),E(e,!0),n.muted=!C;let i=n.play();i&&typeof i.catch=="function"&&i.catch(()=>{n.muted=!0,C=!1,le(),n.play().catch(()=>{y(!0),X(t.autoplayBlockedMsg,t.autoplayBlockedBtn,"resume")})})}function me(){!u||p!=="motion"||a==="playing"||a==="charging"||a==="armed"||(a==="ended"&&(l=0,E(0,!0),B.classList.remove("is-visible")),n.pause(),h("charging"),A(l))}function N(e=!1){if(a==="armed"&&!e){ue(d.burstStartSec);return}(a==="charging"||a==="armed"&&e)&&(L=null,b=!1,h("rewinding"),A(l))}function j(){h("ended"),T.hidden=!0,l=0,V.style.width="0%",g.textContent=t.ctaIdle,I.textContent=t.hintEnded,D.style.width="100%",y(!0),B.classList.add("is-visible")}function z(e){p=e,ee.dataset.viewMode=e;for(let i of ae){let c=i.dataset.mode===e;i.classList.toggle("is-active",c),i.setAttribute("aria-pressed",String(c))}e!=="motion"?((a==="playing"||a==="charging"||a==="armed")&&n.pause(),y(!0),s.disabled=!0,O.disabled=!0,T.hidden=!0,g.textContent=t.ctaIdle,I.textContent=e==="plain"?t.hintPlain:t.hintStill):_()}s.addEventListener("pointerdown",e=>{if(!(e.button!==void 0&&e.button!==0&&e.pointerType==="mouse")&&!(!u||p!=="motion"||a==="playing")){e.preventDefault(),L=e.pointerId,H=!0;try{s.setPointerCapture(e.pointerId)}catch{}me()}},{signal:o}),s.addEventListener("pointerup",e=>{if(L!==e.pointerId)return;e.preventDefault();try{s.releasePointerCapture(e.pointerId)}catch{}L=null;let i=s.getBoundingClientRect(),c=e.clientX>=i.left-18&&e.clientX<=i.right+18&&e.clientY>=i.top-18&&e.clientY<=i.bottom+18;N(!c)},{signal:o}),s.addEventListener("pointercancel",e=>{L===e.pointerId&&(L=null,N(!0))},{signal:o}),s.addEventListener("contextmenu",e=>e.preventDefault(),{signal:o}),s.addEventListener("click",e=>{H&&(e.preventDefault(),e.stopPropagation(),H=!1)},{signal:o}),s.addEventListener("keydown",e=>{e.code!=="Space"&&e.code!=="Enter"||(e.preventDefault(),!(e.repeat||b)&&(b=!0,H=!0,me()))},{signal:o}),s.addEventListener("keyup",e=>{e.code!=="Space"&&e.code!=="Enter"||b&&(e.preventDefault(),b=!1,N(!1))},{signal:o}),window.addEventListener("blur",()=>{(a==="charging"||a==="armed")&&N(!0)},{signal:o}),document.addEventListener("visibilitychange",()=>{document.hidden&&(a==="charging"||a==="armed")&&N(!0)},{signal:o}),O.addEventListener("click",()=>{!u||p!=="motion"||(l=0,V.style.width="0%",ue(0))},{signal:o}),Se.addEventListener("click",()=>{p!=="motion"&&z("motion"),_()},{signal:o}),T.addEventListener("click",()=>{a==="playing"&&(E(d.endHoldSec,!0),n.pause(),j())},{signal:o}),k&&k.addEventListener("click",()=>{C=!C,le()},{signal:o}),ie.addEventListener("click",()=>{U(),se==="resume"?(y(!1),n.muted=!0,n.play().catch(()=>{y(!0),X(t.autoplayRetryMsg,t.autoplayRetryBtn,"retry")})):n.load()},{signal:o});for(let e of ae)e.addEventListener("click",()=>z(e.dataset.mode),{signal:o});function J(){u||(u=!0,U(),n.pause(),E(0,!0),h("ready"),g.textContent=t.ctaIdle,I.textContent=t.hintIdle,y(!0),O.disabled=p!=="motion")}n.addEventListener("loadeddata",J,{signal:o}),n.addEventListener("canplay",J,{signal:o}),n.readyState>=2&&J(),n.addEventListener("error",()=>{u=!1,h("error"),s.disabled=!0,O.disabled=!0,g.textContent=t.ctaUnavailable;let e=typeof t.mediaErrorMsg=="function"?t.mediaErrorMsg(x||n.getAttribute("src")||"hero.mp4"):t.mediaErrorMsg;X(e,t.mediaErrorBtn,"retry")},{signal:o}),n.addEventListener("ended",j,{signal:o});function ge(e){if(de)return;Q=requestAnimationFrame(ge);let i=Math.min(.05,Math.max(0,(e-oe)/1e3));if(oe=e,be(e),a==="charging")l=Math.min(1,l+i/d.holdDurationSec),A(l),e-G>28&&(E(l*d.chargeEndSec),G=e),l>=1&&(h("armed"),E(d.chargeEndSec,!0),A(1));else if(a==="rewinding")l=Math.max(0,l-i/d.rewindDurationSec),A(l),e-G>28&&(E(l*d.chargeEndSec),G=e),l<=0&&(E(0,!0),h("ready"),A(0),g.textContent=t.ctaIdle);else if(a==="playing"){let c=Number.isFinite(n.duration)&&n.duration>0?n.duration:d.endHoldSec,f=Math.min(100,n.currentTime/c*100);D.style.width=`${f.toFixed(2)}%`,n.currentTime>=d.uiReturnSec&&te.classList.contains("is-hidden-for-burst")&&(y(!0),g.textContent=t.ctaIdle,I.textContent=t.hintOnlinePlaying,B.classList.add("is-visible"),clearTimeout(P),P=setTimeout(()=>{a==="playing"&&B.classList.remove("is-visible")},4200)),n.currentTime>=d.endHoldSec&&(n.pause(),j())}}Q=requestAnimationFrame(ge);let v=document.getElementById("reserve-modal"),fe=document.getElementById("open-reserve"),pe=document.getElementById("close-reserve"),he=document.getElementById("modal-ok");if(v&&fe){let e=()=>{v.classList.add("is-open"),v.setAttribute("aria-hidden","false")},i=()=>{v.classList.remove("is-open"),v.setAttribute("aria-hidden","true")};fe.addEventListener("click",e,{signal:o}),pe&&pe.addEventListener("click",i,{signal:o}),he&&he.addEventListener("click",i,{signal:o}),v.addEventListener("click",c=>{c.target===v&&i()},{signal:o}),window.addEventListener("keydown",c=>{c.key==="Escape"&&v.classList.contains("is-open")&&i()},{signal:o})}return{dispose(){de=!0,cancelAnimationFrame(Q),clearTimeout(P),clearTimeout(F),ce.abort()},reset:_,setViewMode:z,getState:()=>a}}var Le={brand:"IGNIS",triggerMode:"hold",media:{video:"./assets/ignis-hero.mp4",poster:"./assets/ignis-poster.webp",endPoster:"./assets/ignis-end.webp"},copy:{brandBadgeSuffix:"SPEC",ctaIdle:"Hold to ignite",ctaLoading:"Loading engine\u2026"},timeline:{holdDurationSec:2.8,rewindDurationSec:.75,chargeEndSec:4.75,burstStartSec:4.8,uiReturnSec:15.5,endHoldSec:17.36},sections:[{id:"aerodynamics",num:"01",kicker:"AERODYNAMICS",title:"\u4E3B\u52A8\u953B\u9020\u78B3\u7EA4\u7EF4\u5C3E\u7FFC\u4E0E\u5730\u6548\u901A\u9053",metric:"1,180 KG",metricLabel:"PEAK DOWNFORCE @ 280 KM/H",desc:"\u5168\u8F66\u91C7\u7528\u5355\u58F3\u4F53\u953B\u9020\u78B3\u7EA4\u7EF4\u6C14\u52A8\u96D5\u5851\uFF0C\u84C4\u529B\u77AC\u95F4\u4E3B\u52A8\u5C3E\u7FFC\u4EE5 18\xB0 \u653B\u89D2\u6781\u901F\u5C55\u5F00\u9501\u5B9A\uFF0C\u914D\u5408\u5168\u5E95\u76D8\u6587\u4E18\u91CC\u5730\u6548\u6269\u6563\u5668\uFF0C\u5728\u6E7F\u6ED1\u8DEF\u9762\u5F39\u5C04\u8D77\u6B65\u65F6\u7262\u7262\u6309\u4F4F\u8F66\u8EAB\u3002"},{id:"powertrain",num:"02",kicker:"POWERTRAIN",title:"\u56DB\u7535\u673A\u56FA\u6001\u7535\u9A71 \xB7 \u96F6\u5EF6\u8FDF\u77E2\u91CF\u626D\u77E9",metric:"1.7 SEC",metricLabel:"0\u2013100 KM/H LAUNCH SILENCE",desc:"\u56DB\u8F6E\u72EC\u7ACB\u78B3\u5316\u7845\u76F4\u9A71\u7535\u673A\u914D\u5408\u56FA\u6001\u9AD8\u500D\u7387\u7535\u82AF\uFF0C\u6452\u5F03\u673A\u68B0\u6362\u6321\u6EDE\u540E\uFF1B\u6BCF\u79D2 4,000 \u6B21\u6E7F\u6ED1\u8DEF\u9762\u6293\u5730\u77E2\u91CF\u5206\u914D\uFF0C\u5B9E\u73B0\u5BC2\u9759\u65E0\u58F0\u5374\u4EE4\u4EBA\u7A92\u606F\u7684\u77AC\u65F6\u63A8\u80CC\u7206\u53D1\u3002"},{id:"atelier",num:"03",kicker:"ATELIER",title:"\u7C97\u91CE\u4E3B\u4E49\u6750\u8D28\u5DE5\u827A \xB7 \u9650\u91CF 24 \u53F0\u624B\u5DE5\u5B9A\u5236",metric:"24 UNITS",metricLabel:"BESPOKE CARBON MONOCOQUE",desc:"\u6BCF\u4E00\u7247\u953B\u9020\u78B3\u7EA4\u7EF4\u5927\u7406\u77F3\u7EB9\u5747\u72EC\u4E00\u65E0\u4E8C\uFF0C\u642D\u914D\u4E94\u8F74 CNC \u949B\u91D1\u5C5E\u8F6E\u6BC2\u3001\u53E4\u94DC\u9633\u6781\u6C27\u5316\u5361\u94B3\u4E0E\u6FC0\u5149\u77E9\u9635\u5927\u706F\uFF0C\u6BCF\u4E00\u53F0 IGNIS \u5747\u7531\u5DE5\u4F5C\u5BA4\u6309\u8F66\u4E3B\u7F16\u53F7\u72EC\u7ACB\u7B7E\u5C01\u3002"}]};Ie(Le);})();
+
+</script>
+</body>
+</html>

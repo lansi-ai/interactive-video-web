@@ -1,0 +1,16 @@
+{
+  "name": "interactive-video-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cinema-grade interactive video launch website workflow, reusable video.currentTime engine, media CLIs, and IGNIS reference demo.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "new": "node scripts/new-project.mjs",
+    "prepare-video": "node scripts/prepare-video.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

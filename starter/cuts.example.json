@@ -1,0 +1,24 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "audioCrossfadeSec": 0.12,
+  "mute": false,
+  "segments": [
+    {
+      "file": "./clip-1-charge.mp4",
+      "start": 0.0,
+      "end": 5.84
+    },
+    {
+      "file": "./clip-2-action.mp4",
+      "start": 0.04,
+      "end": 7.48
+    },
+    {
+      "file": "./clip-3-finale.mp4",
+      "start": 5.84,
+      "end": 10.0
+    }
+  ]
+}
